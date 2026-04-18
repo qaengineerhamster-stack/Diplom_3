@@ -2,9 +2,14 @@ from selenium.webdriver.common.by import By
 
 
 class FeedPageLocators:
-    FEED_PAGE_MARKER = (
+    FEED_HEADER = (
         By.XPATH,
-        ".//*[contains(text(), 'Лента заказов') or contains(text(), 'Выполнено за все время') or contains(text(), 'Выполнено за сегодня')]"
+        ".//h1[contains(text(),'Лента заказов')]"
+    )
+
+    FEED_ORDERS_SECTION = (
+        By.XPATH,
+        ".//ul[contains(@class,'OrderFeed_list')]"
     )
 
     TOTAL_DONE_COUNTER = (
@@ -17,17 +22,12 @@ class FeedPageLocators:
         ".//*[contains(text(), 'Выполнено за сегодня')]/following-sibling::*[1]"
     )
 
-    READY_SECTION = (
-        By.XPATH,
-        ".//*[contains(text(), 'Готовы')]"
-    )
-
-    IN_PROGRESS_SECTION = (
+    IN_PROGRESS_HEADER = (
         By.XPATH,
         ".//*[contains(text(), 'В работе')]"
     )
 
-    IN_PROGRESS_NUMBERS = (
+    IN_PROGRESS_SECTION = (
         By.XPATH,
-        ".//*[contains(text(), 'В работе')]/following::*[self::li or self::p or self::span][string-length(normalize-space()) > 0]"
+        ".//*[contains(text(), 'В работе')]/parent::*"
     )
