@@ -1,15 +1,11 @@
-from selenium.webdriver.common.by import By
-
 from locators.login_page_locators import LoginPageLocators
 from pages.base_page import BasePage
 
 
 class LoginPage(BasePage):
-    MODAL_OVERLAY = (By.XPATH, "//div[contains(@class,'Modal_modal_overlay')]")
-
     def login(self, email, password):
         self.wait_for_visibility(LoginPageLocators.EMAIL_INPUT, 20)
-        self.wait_for_invisibility(self.MODAL_OVERLAY, 10)
+        self.wait_for_invisibility(LoginPageLocators.MODAL_OVERLAY, 10)
 
         self.set_text(LoginPageLocators.EMAIL_INPUT, email, 20)
         self.set_text(LoginPageLocators.PASSWORD_INPUT, password, 20)

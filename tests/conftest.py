@@ -1,5 +1,3 @@
-import random
-import string
 import sys
 from pathlib import Path
 
@@ -14,17 +12,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from data import UserData
+from helpers.user_data import generate_random_user_data
 from urls import Urls
-
-
-def generate_random_user_data():
-    random_string = "".join(random.choices(string.ascii_lowercase, k=8))
-    return {
-        "email": f"test_{random_string}@mail.com",
-        "password": UserData.PASSWORD,
-        "name": f"name_{random_string}"
-    }
 
 
 @pytest.fixture(params=["chrome", "firefox"])
