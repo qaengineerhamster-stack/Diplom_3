@@ -5,16 +5,18 @@ import pytest
 import requests
 from selenium import webdriver
 
+from helpers.user_data import generate_random_user_data
+from urls import Urls
+
+# Исправление замечания ревью:
+# все импорты расположены сверху, исполняемый код - ниже.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from helpers.user_data import generate_random_user_data
-from urls import Urls
 
-
-# Создаёт драйвер для Chrome и Firefox.
-# Это фикстура окружения, а не тестовая проверка.
+# Исправление замечания ревью:
+# фикстура отвечает только за окружение и cleanup, без assert.
 @pytest.fixture(params=["chrome", "firefox"])
 def driver(request):
     browser = request.param
@@ -32,8 +34,8 @@ def driver(request):
     browser_driver.quit()
 
 
-# Подготавливает авторизованного пользователя для UI-тестов.
-# Фикстура делает только предусловие и cleanup, но не содержит assert.
+# Исправление замечания ревью:
+# helper вызывается из helpers, а фикстура делает только предусловие и cleanup.
 @pytest.fixture
 def authorized_user(driver):
     user_data = generate_random_user_data("123456")
@@ -43,16 +45,16 @@ def authorized_user(driver):
         json={
             "email": user_data["email"],
             "password": user_data["password"],
-            "name": user_data["name"]
-        }
+            "name": user_data["name"],
+        },
     )
 
     login_response = requests.post(
         Urls.LOGIN_API,
         json={
             "email": user_data["email"],
-            "password": user_data["password"]
-        }
+            "password": user_data["password"],
+        },
     )
 
     response_json = login_response.json()
@@ -64,12 +66,12 @@ def authorized_user(driver):
     if access_token:
         driver.execute_script(
             "window.localStorage.setItem('accessToken', arguments[0]);",
-            access_token
+            access_token,
         )
     if refresh_token:
         driver.execute_script(
             "window.localStorage.setItem('refreshToken', arguments[0]);",
-            refresh_token
+            refresh_token,
         )
 
     driver.refresh()
@@ -79,5 +81,5 @@ def authorized_user(driver):
     if access_token:
         requests.delete(
             Urls.USER_API,
-            headers={"Authorization": access_token}
+            headers={"Authorization": access_token},
         )

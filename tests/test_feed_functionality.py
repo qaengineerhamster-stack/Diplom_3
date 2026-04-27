@@ -1,6 +1,6 @@
 import allure
-import pytest
 
+from helpers.decorators import xfail_for_browser
 from pages.feed_page import FeedPage
 from pages.main_page import MainPage
 
@@ -10,10 +10,11 @@ class TestFeedFunctionality:
 
     # Проверяет только увеличение счётчика «Выполнено за всё время» после создания заказа.
     @allure.title("После оформления заказа увеличивается счётчик Выполнено за всё время")
+    @xfail_for_browser(
+        "firefox",
+        "Firefox flaky: 'done all time' counter does not update reliably on this UI",
+    )
     def test_total_counter_increases_after_order(self, driver, authorized_user):
-        if driver.capabilities.get("browserName", "").lower() == "firefox":
-            pytest.xfail("Firefox flaky: 'done all time' counter does not update reliably on this UI")
-
         feed_page = FeedPage(driver)
         main_page = MainPage(driver)
 
@@ -33,10 +34,11 @@ class TestFeedFunctionality:
 
     # Проверяет только увеличение счётчика «Выполнено за сегодня» после создания заказа.
     @allure.title("После оформления заказа увеличивается счётчик Выполнено за сегодня")
+    @xfail_for_browser(
+        "firefox",
+        "Firefox flaky: 'done today' counter does not update reliably on this UI",
+    )
     def test_today_counter_increases_after_order(self, driver, authorized_user):
-        if driver.capabilities.get("browserName", "").lower() == "firefox":
-            pytest.xfail("Firefox flaky: 'done today' counter does not update reliably on this UI")
-
         feed_page = FeedPage(driver)
         main_page = MainPage(driver)
 

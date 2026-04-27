@@ -1,6 +1,6 @@
 import allure
-import pytest
 
+from helpers.decorators import xfail_for_browser
 from locators.main_page_locators import MainPageLocators
 from pages.main_page import MainPage
 
@@ -9,10 +9,11 @@ from pages.main_page import MainPage
 class TestMainFunctionality:
 
     # Проверяет только переход по клику на «Конструктор».
+    @xfail_for_browser(
+        "firefox",
+        "Firefox flaky: navigation between Feed and Constructor is unstable on this UI",
+    )
     def test_click_constructor_button_opens_constructor(self, driver):
-        if driver.capabilities.get("browserName", "").lower() == "firefox":
-            pytest.xfail("Firefox flaky: navigation between Feed and Constructor is unstable on this UI")
-
         main_page = MainPage(driver)
 
         main_page.open_main_page()
@@ -50,10 +51,11 @@ class TestMainFunctionality:
         assert main_page.is_modal_closed()
 
     # Проверяет только увеличение счётчика ингредиента после добавления в заказ.
+    @xfail_for_browser(
+        "firefox",
+        "Firefox flaky: ingredient counter is unstable on this UI",
+    )
     def test_add_ingredient_increases_counter(self, driver):
-        if driver.capabilities.get("browserName", "").lower() == "firefox":
-            pytest.xfail("Firefox flaky: ingredient counter is unstable on this UI")
-
         main_page = MainPage(driver)
 
         main_page.open_main_page()
