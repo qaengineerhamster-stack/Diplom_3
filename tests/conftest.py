@@ -4,9 +4,6 @@ from pathlib import Path
 import pytest
 import requests
 from selenium import webdriver
-from selenium.webdriver.chrome.service import Service as ChromeService
-from selenium.webdriver.firefox.service import Service as FirefoxService
-from webdriver_manager.chrome import ChromeDriverManager
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -16,6 +13,8 @@ from helpers.user_data import generate_random_user_data
 from urls import Urls
 
 
+# Создаёт драйвер для Chrome и Firefox.
+# Это фикстура окружения, а не тестовая проверка.
 @pytest.fixture(params=["chrome", "firefox"])
 def driver(request):
     browser = request.param
@@ -23,25 +22,21 @@ def driver(request):
     if browser == "chrome":
         options = webdriver.ChromeOptions()
         options.add_argument("--window-size=1920,1080")
-        browser_driver = webdriver.Chrome(
-            service=ChromeService(ChromeDriverManager().install()),
-            options=options
-        )
+        browser_driver = webdriver.Chrome(options=options)
     else:
         options = webdriver.FirefoxOptions()
-        browser_driver = webdriver.Firefox(
-            service=FirefoxService("/opt/homebrew/bin/geckodriver"),
-            options=options
-        )
+        browser_driver = webdriver.Firefox(options=options)
         browser_driver.set_window_size(1920, 1080)
 
     yield browser_driver
     browser_driver.quit()
 
 
+# Подготавливает авторизованного пользователя для UI-тестов.
+# Фикстура делает только предусловие и cleanup, но не содержит assert.
 @pytest.fixture
 def authorized_user(driver):
-    user_data = generate_random_user_data()
+    user_data = generate_random_user_data("123456")
 
     requests.post(
         Urls.REGISTER_API,

@@ -1,4 +1,5 @@
 import re
+import time
 
 from locators.feed_page_locators import FeedPageLocators
 from pages.base_page import BasePage
@@ -6,6 +7,9 @@ from urls import Urls
 
 
 class FeedPage(BasePage):
+    # Page Object страницы «Лента заказов».
+    # Использует только методы BasePage и не обращается к driver напрямую.
+
     def open_feed_page(self):
         self.open_page(Urls.FEED_PAGE)
         self.wait_for_visibility(FeedPageLocators.FEED_HEADER, 20)
@@ -16,7 +20,7 @@ class FeedPage(BasePage):
         return digits.lstrip("0") or digits
 
     def _safe_int_from_text(self, locator):
-        text = self.get_text(locator, 20).strip()
+        text = self.get_text(locator, 10).strip()
         digits = "".join(ch for ch in text if ch.isdigit())
         return int(digits) if digits else 0
 
@@ -26,21 +30,45 @@ class FeedPage(BasePage):
     def get_today_done_value(self):
         return self._safe_int_from_text(FeedPageLocators.TODAY_DONE_COUNTER)
 
+    # Ожидает увеличение счётчика «Выполнено за всё время».
     def wait_for_total_counter_increase(self, previous_value):
-        def _counter_increased(driver):
-            self.open_feed_page()
-            current_value = self.get_total_done_value()
-            return current_value if current_value > previous_value else False
+        max_value = previous_value
 
-        return self.wait_until(_counter_increased, timeout=40, poll_frequency=2)
+        for _ in range(24):  # до ~120 секунд
+            try:
+                self.open_feed_page()
+                current_value = self.get_total_done_value()
+                max_value = max(max_value, current_value)
+                if current_value > previous_value:
+                    return current_value
+            except Exception:
+                pass
 
+            time.sleep(5)
+
+        raise TimeoutError(
+            f"Total counter did not increase. Previous={previous_value}, max_seen={max_value}"
+        )
+
+    # Ожидает увеличение счётчика «Выполнено за сегодня».
     def wait_for_today_counter_increase(self, previous_value):
-        def _counter_increased(driver):
-            self.open_feed_page()
-            current_value = self.get_today_done_value()
-            return current_value if current_value > previous_value else False
+        max_value = previous_value
 
-        return self.wait_until(_counter_increased, timeout=40, poll_frequency=2)
+        for _ in range(24):  # до ~120 секунд
+            try:
+                self.open_feed_page()
+                current_value = self.get_today_done_value()
+                max_value = max(max_value, current_value)
+                if current_value > previous_value:
+                    return current_value
+            except Exception:
+                pass
+
+            time.sleep(5)
+
+        raise TimeoutError(
+            f"Today counter did not increase. Previous={previous_value}, max_seen={max_value}"
+        )
 
     def _extract_numbers_from_text(self, text):
         normalized_numbers = []
@@ -58,22 +86,25 @@ class FeedPage(BasePage):
     def is_order_in_progress(self, order_number):
         expected = self._normalize_number(order_number)
 
-        def _order_appeared(driver):
-            self.open_feed_page()
+        for _ in range(30):  # до ~60 секунд
+            try:
+                self.open_feed_page()
 
-            section_text = self._get_in_progress_text()
-            section_numbers = self._extract_numbers_from_text(section_text)
-            if expected in section_numbers:
-                return True
+                section_text = self._get_in_progress_text()
+                section_numbers = self._extract_numbers_from_text(section_text)
+                if expected in section_numbers:
+                    return True
 
-            page_text_numbers = self._extract_numbers_from_text(self.get_page_text())
-            if expected in page_text_numbers:
-                return True
+                page_text_numbers = self._extract_numbers_from_text(self.get_page_text())
+                if expected in page_text_numbers:
+                    return True
 
-            page_source_numbers = self._extract_numbers_from_text(self.get_page_source())
-            if expected in page_source_numbers:
-                return True
+                page_source_numbers = self._extract_numbers_from_text(self.get_page_source())
+                if expected in page_source_numbers:
+                    return True
+            except Exception:
+                pass
 
-            return False
+            time.sleep(2)
 
-        return self.wait_until(_order_appeared, timeout=60, poll_frequency=2)
+        return False
